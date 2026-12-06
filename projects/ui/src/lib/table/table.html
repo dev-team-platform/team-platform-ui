@@ -196,23 +196,62 @@
             <button
               mat-icon-button
               type="button"
+              aria-label="First page"
+              matTooltip="First page"
+              [disabled]="prevPageButtonDisabled() || currentPage() === 1"
+              (click)="firstPage()"
+            >
+              <span class="tp-icon material-symbols-outlined" aria-hidden="true">
+                keyboard_double_arrow_left
+              </span>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
               aria-label="Previous page"
+              matTooltip="Previous page"
               [disabled]="prevPageButtonDisabled() || currentPage() === 1"
               (click)="previousPage()"
             >
               <span class="tp-icon material-symbols-outlined" aria-hidden="true">chevron_left</span>
             </button>
-            <span aria-label="Current page">{{ currentPage() }}</span>
+            <mat-select
+              class="tp-table__pagination-select tp-table__page-select"
+              panelClass="tp-table__page-panel"
+              [value]="currentPage()"
+              [panelWidth]="null"
+              [disableOptionCentering]="false"
+              aria-label="Current page"
+              matTooltip="Click to selected any pages"
+              (selectionChange)="selectPage($event)"
+            >
+              @for (option of pageOptions(); track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
             <button
               mat-icon-button
               type="button"
               aria-label="Next page"
+              matTooltip="Next page"
               [disabled]="nextPageButtonDisabled() || currentPage() === pageCount()"
               (click)="nextPage()"
             >
               <span class="tp-icon material-symbols-outlined" aria-hidden="true"
                 >chevron_right</span
               >
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Last page"
+              matTooltip="Last page"
+              [disabled]="nextPageButtonDisabled() || currentPage() === pageCount()"
+              (click)="lastPage()"
+            >
+              <span class="tp-icon material-symbols-outlined" aria-hidden="true">
+                keyboard_double_arrow_right
+              </span>
             </button>
           </nav>
 
@@ -227,20 +266,6 @@
                 (selectionChange)="selectPageSize($event)"
               >
                 @for (option of resolvedPageSizeOptions(); track option) {
-                  <mat-option [value]="option">{{ option }}</mat-option>
-                }
-              </mat-select>
-            </label>
-            <label class="tp-table__pagination-select-label">
-              <span>{{ goToPageTitle() }}</span>
-              <mat-select
-                class="tp-table__pagination-select"
-                [value]="currentPage()"
-                [panelWidth]="null"
-                [attr.aria-label]="goToPageTitle()"
-                (selectionChange)="selectPage($event)"
-              >
-                @for (option of goToPageOptions(); track option) {
                   <mat-option [value]="option">{{ option }}</mat-option>
                 }
               </mat-select>

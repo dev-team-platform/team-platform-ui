@@ -1,6 +1,7 @@
 <div
   class="tp-toast-notification-container__stack"
   [class.tp-toast-notification-container__stack--above]="toastPushMode() === 'above'"
+  [style.align-items]="stackAlignment()"
   role="region"
   aria-label="Toast notifications"
 >
@@ -12,9 +13,9 @@
       [duration]="toast.duration ?? toastDuration()"
       [mode]="toastDisplayMode()"
       [stacked]="true"
-      [width]="toastWidth()"
-      [height]="toastHeight()"
-      [maxWidth]="toastMaxWidth()"
+      [width]="toast.width ?? toastWidth()"
+      [height]="toast.height ?? toastHeight()"
+      [maxWidth]="'100%'"
       [maxHeight]="toastMaxHeight()"
       (closed)="removeToast(toast.id)"
     ></tp-toast-notification>

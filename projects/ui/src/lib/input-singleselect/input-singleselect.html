@@ -34,6 +34,7 @@
     [attr.aria-describedby]="showError() ? errorId : null"
     (focusout)="markAsTouched()"
     (selectionChange)="selectOption($event)"
+    (openedChange)="setOptionsOpen($event)"
   >
     @if (loading()) {
       <mat-option class="tp-input-singleselect__feedback" [disabled]="true">
@@ -47,8 +48,6 @@
         <mat-option
           [value]="option"
           [class.tp-input-singleselect__option--selected]="option === value()"
-          [style.--mat-option-selected-state-layer-color]="selectedOptionBackgroundColor()"
-          [style.--mat-option-selected-state-label-text-color]="selectedOptionTextColor()"
         >
           {{ optionText(option) }}
         </mat-option>

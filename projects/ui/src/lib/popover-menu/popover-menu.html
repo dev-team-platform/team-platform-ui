@@ -6,7 +6,7 @@
   [cdkConnectedOverlayPush]="false"
   [cdkConnectedOverlayViewportMargin]="0"
   [cdkConnectedOverlayHasBackdrop]="false"
-  (overlayOutsideClick)="closePopover(false)"
+  (overlayOutsideClick)="handleOutsideClick($event)"
   (overlayKeydown)="handlePopoverKeydown($event)"
   (attach)="handlePopoverAttach()"
 >

@@ -14,19 +14,29 @@
   --mat-form-field-outlined-label-text-color: var(--tp-color-text-secondary);
   --mat-form-field-error-text-color: var(--tp-color-red-600);
   --mat-form-field-container-text-size: var(--tp-font-size-default);
-  --mat-form-field-container-vertical-padding: var(--tp-space-2);
   --mat-form-field-outlined-label-text-size: var(--tp-font-size-default);
   --mat-form-field-outlined-label-text-populated-size: var(--tp-font-size-default);
 }
 
 .tp-text-area__control {
-  box-sizing: border-box;
-  height: var(--tp-text-area-height);
   min-height: 0;
-  padding: 2px 2px;
   resize: vertical;
   font-size: var(--tp-font-size-default);
   line-height: 1.5;
+}
+
+.tp-text-area__control::placeholder {
+  color: var(--tp-color-text-secondary);
+  opacity: 1;
+}
+
+.tp-text-area__control:placeholder-shown:not([placeholder='']) {
+  transform: translateY(-2px);
+}
+
+.tp-text-area__counter {
+  color: var(--tp-color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .tp-text-area__control:disabled {
@@ -44,9 +54,14 @@
   color: var(--tp-color-red-600);
 }
 
-:host ::ng-deep .tp-text-area .mdc-floating-label:not(.mdc-floating-label--float-above) {
-  top: 20px !important;
-  transform: translateY(calc(-50%)) !important;
+:host ::ng-deep .tp-text-area {
+  .mat-mdc-form-field-infix {
+    padding-top: calc(var(--tp-space-4) - 1px);
+  }
+
+  .mdc-floating-label:not(.mdc-floating-label--float-above) {
+    translate: 0 -3px;
+  }
 }
 
 :host ::ng-deep .tp-text-area--invalid {

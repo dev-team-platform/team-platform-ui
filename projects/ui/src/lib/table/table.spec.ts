@@ -1,13 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
+import { TpInput } from '../input/input';
 
 import {
   TpTable,
   TpTableActionContent,
   TpTableColumn,
+  TpTableCellContent,
   TpTableEmptyContent,
   TpTableFilterContent,
 } from './table';
@@ -50,11 +52,11 @@ class TpTableActionTemplateHost {
 }
 
 @Component({
-  imports: [TpTable, TpTableFilterContent],
+  imports: [TpTable, TpTableFilterContent, TpInput],
   template: `
     <tp-table [data]="data" [config]="config">
       <ng-template tpTableFilter="name">
-        <span class="test-name-filter">Project filter</span>
+        <tp-input class="test-name-filter" placeholder="Project filter"></tp-input>
       </ng-template>
       <ng-template tpTableFilter="score">
         <span class="test-score-filter">Score filter</span>
@@ -83,6 +85,25 @@ class TpTableEmptyTemplateHost {
   readonly columns = columns;
   readonly data = { rows: [] as User[] };
   readonly config = { columns: this.columns };
+}
+
+@Component({
+  imports: [TpTable, TpTableFilterContent, TpTableCellContent],
+  template: `
+    <tp-table [data]="data" [config]="config">
+      <ng-template [tpTableFilter]="key()">First filter</ng-template>
+      <ng-template tpTableFilter="name">Second filter</ng-template>
+      <ng-template tpTableFilter>Fallback filter</ng-template>
+      <ng-template [tpTableCell]="key()" let-value="value">First cell {{ value }}</ng-template>
+      <ng-template tpTableCell="name">Second cell</ng-template>
+      <ng-template tpTableCell let-value="value">Fallback cell {{ value }}</ng-template>
+    </tp-table>
+  `,
+})
+class IndexedTemplateHost {
+  readonly key = signal('name');
+  readonly data = { rows: [rows[0]] };
+  readonly config = { columns, filter: { enabled: true } };
 }
 
 describe('TpTable', () => {
@@ -115,7 +136,7 @@ describe('TpTable', () => {
       '.tp-table__scroll-container',
     ) as HTMLElement;
     expect(viewport.style.maxHeight).toBe('240px');
-    expect(viewport.style.height).toBe('240px');
+    expect(viewport.style.height).toBe('');
   });
 
   it('paginates client rows and reports the ordinal range', async () => {
@@ -355,9 +376,12 @@ describe('TpTable', () => {
       '.tp-table__filter-row',
     ) as HTMLTableRowElement;
     expect(filterRow).toBeTruthy();
-    expect(filterRow.querySelector('.test-name-filter')?.textContent?.trim()).toBe(
+    expect(filterRow.querySelector('.test-name-filter input')?.getAttribute('placeholder')).toBe(
       'Project filter',
     );
+    const filterInput = hostFixture.debugElement.query(By.directive(TpInput))
+      .componentInstance as TpInput;
+    expect(filterInput.height()).toBe('var(--tp-control-height-md)');
     expect(filterRow.querySelector('.test-score-filter')?.textContent?.trim()).toBe('Score filter');
     expect(filterRow.querySelectorAll('td')).toHaveLength(columns.length);
     expect(hostFixture.nativeElement.querySelector('thead .tp-table__filter-row')).toBeNull();
@@ -365,7 +389,7 @@ describe('TpTable', () => {
     expect(getComputedStyle(filterCell).position).toBe('sticky');
     expect(getComputedStyle(filterCell).top).toBe('var(--tp-table-header-height)');
     expect(getComputedStyle(filterCell).padding).toBe(
-      '0px var(--tp-space-2)',
+      'calc(var(--tp-space-1) + 1px) calc(var(--tp-space-2) - 2px)',
     );
     const scrollContainer = hostFixture.nativeElement.querySelector(
       '.tp-table__scroll-container',
@@ -379,6 +403,25 @@ describe('TpTable', () => {
       getComputedStyle(filterRow.nextElementSibling?.querySelector('td') as HTMLElement)
         .borderTopWidth,
     ).toBe('0px');
+  });
+
+  it('keeps first keyed templates and fallback and updates them when keys change', async () => {
+    const host = TestBed.createComponent(IndexedTemplateHost);
+    host.detectChanges();
+    await host.whenStable();
+    const text = () => (host.nativeElement as HTMLElement).textContent!;
+    expect(text()).toContain('First filter');
+    expect(text()).not.toContain('Second filter');
+    expect(text()).toContain('Fallback filter');
+    expect(text()).toContain('First cell Zoe');
+    expect(text()).toContain('Fallback cell 10');
+    host.componentInstance.key.set('score');
+    host.detectChanges();
+    await host.whenStable();
+    expect(text()).toContain('Second filter');
+    expect(text()).not.toContain('Fallback filter');
+    expect(text()).toContain('Second cell');
+    expect(text()).toContain('First cell 10');
   });
 
   it('starts the scroll viewport with the first data row when filters are disabled', () => {

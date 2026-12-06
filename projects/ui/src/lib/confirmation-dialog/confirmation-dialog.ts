@@ -23,7 +23,11 @@ export class TpConfirmationDialog {
   type = input<TpConfirmationDialogType>('info');
   ariaLabel = input('Confirmation');
   cancelTitle = input('Cancel');
+  cancelButtonWidth = input('');
+  cancelButtonHeight = input('');
   confirmTitle = input('OK');
+  confirmButtonWidth = input('');
+  confirmButtonHeight = input('');
   cancelColor = input<TpButtonColor>('gray');
   confirmColor = input<TpButtonColor | undefined>(undefined);
   width = input('min(90vw, 420px)');

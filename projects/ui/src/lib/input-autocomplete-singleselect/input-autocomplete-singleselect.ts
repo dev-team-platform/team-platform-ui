@@ -1,3 +1,4 @@
+import { closePanelOnScroll } from '../utils/close-panel-on-scroll';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,13 +12,13 @@ import {
 } from '@angular/core';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { FormValueControl } from '@angular/forms/signals';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MatAutocompleteTrigger,
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
 } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatPseudoCheckbox } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TpSpinner } from '../spinner/spinner';
@@ -46,7 +47,7 @@ const CONTENT_SIZE_MAP: Record<TpInputAutocompleteSingleselectContentSize, strin
 
 @Component({
   selector: 'tp-input-autocomplete-singleselect',
-  imports: [MatAutocompleteModule, MatButtonModule, MatFormFieldModule, MatInputModule, TpSpinner],
+  imports: [MatAutocompleteModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatPseudoCheckbox, TpSpinner],
   templateUrl: './input-autocomplete-singleselect.html',
   styleUrl: './input-autocomplete-singleselect.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,30 +78,26 @@ export class TpInputAutocompleteSingleselect implements FormValueControl<TpSelec
   requiredMessage = input('This field is required');
   width = input('100%');
   maxWidth = input('none');
-  height = input('var(--tp-control-height-sm)');
-  maxHeight = input('var(--tp-control-height-md)');
+  height = input('var(--tp-control-height-md)');
+  maxHeight = input('var(--tp-control-height-lg)');
   contentSize = input<TpInputAutocompleteSingleselectContentSize>('sm');
 
   private readonly suggestionsTrigger = viewChild(MatAutocompleteTrigger);
   private readonly scrollDispatcher = inject(ScrollDispatcher);
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor() {
-    this.scrollDispatcher
-      .scrolled()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.suggestionsTrigger()?.closePanel());
+  private readonly trackPanelScroll = closePanelOnScroll(
+    this.scrollDispatcher,
+    this.destroyRef,
+    () => this.suggestionsTrigger()?.closePanel(),
+  );
+
+  protected setOptionsOpen(open: boolean): void {
+    this.trackPanelScroll(open);
   }
 
   protected readonly contentFontSize = computed(() => CONTENT_SIZE_MAP[this.contentSize()]);
   protected readonly focusColor = computed(() => `var(--tp-color-${this.color()}-600)`);
-  protected readonly selectedOptionBackgroundColor = computed(
-    () => `var(--tp-color-${this.color()}-100)`,
-  );
-  protected readonly selectedOptionTextColor = computed(
-    () => `var(--tp-color-${this.color()}-900)`,
-  );
-
   protected readonly isEmpty = computed(() => this.optionText(this.value()).trim() === '');
 
   protected readonly hasRequiredError = computed(() => this.required() && this.isEmpty());

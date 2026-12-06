@@ -43,9 +43,7 @@ describe('TestTable', () => {
       const firstDataRow = fixture.nativeElement.querySelector(
         'tbody tr:not(.tp-table__filter-row)',
       ) as HTMLTableRowElement;
-      expect(firstDataRow.querySelectorAll('.tp-table__cell-value')[1].textContent).toContain(
-        'Project 001',
-      );
+      expect(firstDataRow.querySelector('tp-chip')?.textContent).toContain('PROJECT 001');
 
       await vi.advanceTimersByTimeAsync(1);
       fixture.detectChanges();
@@ -56,9 +54,7 @@ describe('TestTable', () => {
       const resultRow = fixture.nativeElement.querySelector(
         'tbody tr:not(.tp-table__filter-row)',
       ) as HTMLTableRowElement;
-      expect(resultRow.querySelectorAll('.tp-table__cell-value')[1].textContent).toContain(
-        'Project 099',
-      );
+      expect(resultRow.querySelector('tp-chip')?.textContent).toContain('PROJECT 099');
     } finally {
       vi.useRealTimers();
     }
@@ -102,9 +98,7 @@ describe('TestTable', () => {
       const resultRow = fixture.nativeElement.querySelector(
         'tbody tr:not(.tp-table__filter-row)',
       ) as HTMLTableRowElement;
-      expect(resultRow.querySelectorAll('.tp-table__cell-value')[1].textContent).toContain(
-        'Project 099',
-      );
+      expect(resultRow.querySelector('tp-chip')?.textContent).toContain('PROJECT 099');
     } finally {
       vi.useRealTimers();
     }

@@ -63,7 +63,10 @@
   #suggestions="matAutocomplete"
   class="tp-input-autocomplete-singleselect__panel"
   [displayWith]="optionText"
+  [hideSingleSelectionIndicator]="true"
   (optionSelected)="selectOption($event)"
+  (opened)="setOptionsOpen(true)"
+  (closed)="setOptionsOpen(false)"
 >
   @if (loading()) {
     <mat-option class="tp-input-autocomplete-singleselect__feedback" [disabled]="true">
@@ -77,10 +80,16 @@
       <mat-option
         [value]="option"
         [class.tp-input-autocomplete-singleselect__option--selected]="option === value()"
-        [style.--mat-option-selected-state-layer-color]="selectedOptionBackgroundColor()"
-        [style.--mat-option-selected-state-label-text-color]="selectedOptionTextColor()"
       >
-        {{ optionText(option) }}
+        <span>{{ optionText(option) }}</span>
+        @if (option === value()) {
+          <mat-pseudo-checkbox
+            class="mat-mdc-option-pseudo-checkbox"
+            state="checked"
+            appearance="minimal"
+            aria-hidden="true"
+          ></mat-pseudo-checkbox>
+        }
       </mat-option>
     }
   } @else {

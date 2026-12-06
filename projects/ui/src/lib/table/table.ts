@@ -24,8 +24,6 @@ export type TpTableCellValue = string | number | boolean | Date | null | undefin
 export type TpTableSortDirection = 'asc' | 'desc';
 export type TpTableDataMode = 'client' | 'server';
 
-const MAX_PAGE_OPTIONS = 9;
-
 export interface TpTableColumn<T extends object> {
   /** A unique identifier and, by default, the property read from each row. */
   key: string;
@@ -86,7 +84,6 @@ export interface TpTablePaginationConfig {
   pageSize?: number;
   pageSizeOptions?: readonly number[];
   pageSizeTitle?: string;
-  goToPageTitle?: string;
   totalRowsTitle?: string;
   /** Disables the previous-page button while data is pending. */
   prevPageButtonDisabled?: boolean;
@@ -107,7 +104,7 @@ export interface TpTableConfig<T extends object = Record<string, unknown>> {
   loadingColor?: TpProgressBarColor;
   /** Data row height. Defaults to 32px. */
   rowHeight?: string | number;
-  /** Filter row height. Defaults to 45px and cannot be smaller than 45px. */
+  /** Minimum filter row height. Defaults to 48px and grows to fit its content. */
   filterRowHeight?: string | number;
   maxWidth?: string;
   /** Maximum height of the scrollable table area. Defaults to the viewport height. */
@@ -205,6 +202,17 @@ export class TpTableEmptyContent<T extends object = Record<string, unknown>> {
   constructor(readonly template: TemplateRef<TpTableEmptyContentContext<T>>) {}
 }
 
+function indexTemplates<T extends { key: () => string | null }>(templates: readonly T[]) {
+  const keyed = new Map<string | null, T>();
+  let fallback: T | undefined;
+  for (const template of templates) {
+    const key = template.key();
+    if (!keyed.has(key)) keyed.set(key, template);
+    if (!key && !fallback) fallback = template;
+  }
+  return { keyed, fallback };
+}
+
 /** A configurable table with client- or server-driven pagination and sorting. */
 @Component({
   selector: 'tp-table',
@@ -276,6 +284,8 @@ export class TpTable<T extends object = Record<string, unknown>> {
   protected readonly filterContents =
     contentChildren<TpTableFilterContent<T>>(TpTableFilterContent);
   protected readonly cellContents = contentChildren<TpTableCellContent<T>>(TpTableCellContent);
+  private readonly filterTemplateIndex = computed(() => indexTemplates(this.filterContents()));
+  private readonly cellTemplateIndex = computed(() => indexTemplates(this.cellContents()));
   protected readonly emptyContent = contentChild<TpTableEmptyContent<T>>(TpTableEmptyContent);
   protected readonly columns = computed(() => this.config().columns);
   protected readonly rows = computed(() => this.data().rows);
@@ -288,9 +298,6 @@ export class TpTable<T extends object = Record<string, unknown>> {
   );
   protected readonly pageSizeTitle = computed(
     () => this.config().pagination?.pageSizeTitle ?? 'Rows per page:',
-  );
-  protected readonly goToPageTitle = computed(
-    () => this.config().pagination?.goToPageTitle ?? 'Go to:',
   );
   protected readonly totalRowsTitle = computed(
     () => this.config().pagination?.totalRowsTitle ?? 'of',
@@ -334,7 +341,7 @@ export class TpTable<T extends object = Record<string, unknown>> {
     this.toCssSize(this.config().rowHeight ?? '36px'),
   );
   protected readonly filterRowHeightCss = computed(() =>
-    this.toCssSize(this.config().filterRowHeight ?? '45px'),
+    this.toCssSize(this.config().filterRowHeight ?? '48px'),
   );
   protected readonly maxHeightCss = computed(() =>
     this.toCssSize(this.config().maxHeight ?? '100vh'),
@@ -395,18 +402,8 @@ export class TpTable<T extends object = Record<string, unknown>> {
     };
   });
 
-  protected readonly goToPageOptions = computed(() => {
-    const pageCount = this.pageCount();
-    if (pageCount <= MAX_PAGE_OPTIONS) {
-      return Array.from({ length: pageCount }, (_item, index) => index + 1);
-    }
-
-    const currentPage = this.currentPage();
-    const pages = new Set([1, pageCount]);
-    for (let page = currentPage - 2; page <= currentPage + 2; page += 1) {
-      if (page > 1 && page < pageCount) pages.add(page);
-    }
-    return [...pages].sort((left, right) => left - right);
+  protected readonly pageOptions = computed(() => {
+    return Array.from({ length: this.pageCount() }, (_item, index) => index + 1);
   });
   protected readonly resolvedPageSizeOptions = computed(() =>
     [...new Set([...this.pageSizeOptions(), this.validPageSize()])]
@@ -447,8 +444,16 @@ export class TpTable<T extends object = Record<string, unknown>> {
     this.setPage(this.currentPage() - 1);
   }
 
+  protected firstPage(): void {
+    this.setPage(1);
+  }
+
   protected nextPage(): void {
     this.setPage(this.currentPage() + 1);
+  }
+
+  protected lastPage(): void {
+    this.setPage(this.pageCount());
   }
 
   protected selectPage(event: MatSelectChange): void {
@@ -486,19 +491,13 @@ export class TpTable<T extends object = Record<string, unknown>> {
   }
 
   protected filterContentFor(column: TpTableColumn<T>): TpTableFilterContent<T> | undefined {
-    const templates = this.filterContents();
-    return (
-      templates.find((template) => template.key() === column.key) ??
-      templates.find((template) => !template.key())
-    );
+    const index = this.filterTemplateIndex();
+    return index.keyed.get(column.key) ?? index.fallback;
   }
 
   protected cellContentFor(column: TpTableColumn<T>): TpTableCellContent<T> | undefined {
-    const templates = this.cellContents();
-    return (
-      templates.find((template) => template.key() === column.key) ??
-      templates.find((template) => !template.key())
-    );
+    const index = this.cellTemplateIndex();
+    return index.keyed.get(column.key) ?? index.fallback;
   }
 
   protected cellContext(row: T, column: TpTableColumn<T>): TpTableCellContentContext<T> {

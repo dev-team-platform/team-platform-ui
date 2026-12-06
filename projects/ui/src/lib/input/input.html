@@ -33,6 +33,8 @@
     [attr.min]="variant() === 'number' ? min() : null"
     [attr.max]="variant() === 'number' ? max() : null"
     [attr.step]="variant() === 'number' ? step() : null"
+    [attr.minlength]="variant() !== 'number' ? minLength() : null"
+    [attr.maxlength]="variant() !== 'number' ? maxLength() : null"
     [attr.aria-invalid]="showError()"
     [attr.aria-describedby]="showError() ? errorId : null"
     (blur)="markAsTouched($event)"
@@ -47,3 +49,4 @@
 @if (showError()) {
   <div [id]="errorId" class="tp-input__error" role="alert">{{ displayedError() }}</div>
 }
+

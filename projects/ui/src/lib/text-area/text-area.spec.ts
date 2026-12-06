@@ -43,6 +43,18 @@ describe('TextArea', () => {
     expect(textarea.rows).toBe(3);
   });
 
+  it('should use the requested number of rows without forcing a fixed height', async () => {
+    fixture.componentRef.setInput('rows', 5);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+
+    expect(textarea.rows).toBe(5);
+    expect(textarea.style.height).toBe('');
+    expect(textarea.style.getPropertyValue('--tp-text-area-height')).toBe('');
+  });
+
   it('should show a character counter when a limit is set', async () => {
     fixture.componentRef.setInput('maxLength', 10);
     component.value.set('Hello');

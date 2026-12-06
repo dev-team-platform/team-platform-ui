@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   inject,
+  Injectable,
   input,
   model,
   OnChanges,
+  SimpleChanges,
   viewChild,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
@@ -93,6 +95,7 @@ function formatInputDate(date: Date, format: TpDateFormat, useSlashSeparator: bo
   }
 }
 
+@Injectable()
 class TpInputDateAdapter extends NativeDateAdapter {
   private inputFormat: TpDateFormat = 'dd-MM-yyyy';
   private useSlashSeparator = false;
@@ -154,8 +157,8 @@ export class TpInputDatePicker implements FormValueControl<Date | null>, OnChang
   name = input('');
   width = input('100%');
   maxWidth = input('none');
-  height = input('var(--tp-control-height-sm)');
-  maxHeight = input('var(--tp-control-height-md)');
+  height = input('var(--tp-control-height-md)');
+  maxHeight = input('var(--tp-control-height-lg)');
 
   protected readonly errorId = createValidationErrorId('tp-input-date-picker-error');
   protected readonly focusColor = computed(() => `var(--tp-color-${this.color()}-600)`);
@@ -174,8 +177,12 @@ export class TpInputDatePicker implements FormValueControl<Date | null>, OnChang
     () => this.error() ?? validationErrorMessage(this.errors(), this.requiredMessage()),
   );
 
-  ngOnChanges(): void {
-    this.dateAdapter.setInputFormat(this.dateFormat(), this.useSlashSeparator());
+  ngOnChanges(changes: SimpleChanges): void {
+    const formatChanged = !!changes['dateFormat'] || !!changes['useSlashSeparator'];
+    if (formatChanged) {
+      this.dateAdapter.setInputFormat(this.dateFormat(), this.useSlashSeparator());
+    }
+    if (!formatChanged && !changes['value']) return;
 
     const input = this.datePickerInput();
     if (input) {

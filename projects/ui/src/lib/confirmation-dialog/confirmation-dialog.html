@@ -11,8 +11,9 @@
         class="tp-icon material-symbols-outlined tp-confirmation-dialog__icon"
         [style.color]="iconColor()"
         aria-hidden="true"
-        >{{ icon() }}</span
       >
+        {{ icon() }}
+      </span>
     </header>
     <div class="tp-confirmation-dialog__body">
       <ng-content></ng-content>
@@ -22,7 +23,8 @@
         variant="outlined"
         [color]="cancelColor()"
         [fullWidth]="true"
-        height="28px"
+        [height]="cancelButtonHeight() === '' ? '32px' : cancelButtonHeight()"
+        [width]="cancelButtonWidth() === '' ? '100%' : cancelButtonWidth()"
         (onClick)="cancel()"
       >
         {{ cancelTitle() }}
@@ -31,7 +33,8 @@
         variant="filled"
         [color]="resolvedConfirmColor()"
         [fullWidth]="true"
-        height="28px"
+        [height]="confirmButtonHeight() === '' ? '32px' : confirmButtonHeight()"
+        [width]="confirmButtonWidth() === '' ? '100%' : confirmButtonWidth()"
         (onClick)="confirm()"
       >
         {{ confirmTitle() }}

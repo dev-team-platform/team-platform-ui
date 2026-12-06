@@ -18,6 +18,19 @@ describe('InputMultiselect', () => {
     await fixture.whenStable();
   });
 
+  it('should default to a 40px minimum and allow custom heights', () => {
+    expect(component.minHeight()).toBe('var(--tp-control-height-md)');
+    expect(component.maxHeight()).toBe('none');
+
+    fixture.componentRef.setInput('minHeight', '52px');
+    fixture.componentRef.setInput('maxHeight', '120px');
+    fixture.detectChanges();
+
+    const field = fixture.nativeElement.querySelector('mat-form-field') as HTMLElement;
+    expect(field.style.getPropertyValue('--tp-input-multiselect-min-height')).toBe('52px');
+    expect(field.style.getPropertyValue('--tp-input-multiselect-max-height')).toBe('120px');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -40,14 +53,50 @@ describe('InputMultiselect', () => {
     const formField = fixture.nativeElement.querySelector('mat-form-field') as HTMLElement;
 
     expect(chip.style.getPropertyValue('--tp-select-chip-text-color')).toBe(
-      'var(--tp-color-red-900)',
+      'var(--tp-color-red-500)',
     );
     expect(chip.style.getPropertyValue('--tp-select-chip-background-color')).toBe(
-      'var(--tp-color-red-100)',
+      'var(--tp-color-red-50)',
     );
     expect(formField.style.getPropertyValue('--tp-input-multiselect-focus-color')).toBe(
       'var(--tp-color-red-600)',
     );
+  });
+
+  it('should remove a selected chip and update the remaining count', async () => {
+    fixture.componentRef.setInput('maxChips', 1);
+    component.value.set(['Platform API', 'Platform UI']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const chips = fixture.nativeElement.querySelectorAll(
+      'tp-select-chip',
+    ) as NodeListOf<HTMLElement>;
+    expect(chips).toHaveLength(2);
+    expect(chips[1].classList).toContain('tp-select-chip--remaining');
+    expect(chips[1].textContent?.trim()).toBe('+ 1 others');
+    const remove = chips[0].querySelector('button') as HTMLButtonElement;
+    expect(remove.getAttribute('aria-label')).toBe('Remove Platform API');
+
+    remove.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.value()).toEqual(['Platform UI']);
+    expect(fixture.nativeElement.querySelector('tp-select-chip')?.textContent?.trim()).toBe(
+      'Platform UI',
+    );
+    expect(fixture.nativeElement.querySelector('.tp-select-chip--remaining')).toBeNull();
+  });
+
+  it('should not offer chip removal when readonly', async () => {
+    fixture.componentRef.setInput('readonly', true);
+    component.value.set(['Platform API']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('tp-select-chip button')).toBeNull();
+    expect(component.value()).toEqual(['Platform API']);
   });
 
   it('should allow overriding the select-all label', async () => {
@@ -218,6 +267,22 @@ describe('InputMultiselect', () => {
 
     expect(visibleSelectedValues).toEqual(['Platform API']);
     expect(hiddenSelectedCount).toBe(1);
+  });
+
+  it('preserves primitive and object identity while deduplicating selected chips', () => {
+    const object = { id: 1 };
+    component.value.set([0, false, object, object]);
+    const internals = component as unknown as {
+      selectedValues: () => unknown[];
+      isSelected: (option: unknown) => boolean;
+    };
+    expect(internals.selectedValues()).toEqual([0, false, object]);
+    expect(internals.isSelected(0)).toBe(true);
+    expect(internals.isSelected(false)).toBe(true);
+    expect(internals.isSelected(object)).toBe(true);
+    expect(internals.isSelected({ id: 1 })).toBe(false);
+    component.value.set([]);
+    expect(internals.isSelected(object)).toBe(false);
   });
 
   it('should clear every selected value', () => {

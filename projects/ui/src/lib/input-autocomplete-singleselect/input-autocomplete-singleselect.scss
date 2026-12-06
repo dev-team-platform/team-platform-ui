@@ -4,8 +4,8 @@
 }
 
 .tp-input-autocomplete-singleselect {
-  --tp-input-autocomplete-singleselect-height: var(--tp-control-height-sm);
-  --tp-input-autocomplete-singleselect-max-height: var(--tp-control-height-md);
+  --tp-input-autocomplete-singleselect-height: var(--tp-control-height-md);
+  --tp-input-autocomplete-singleselect-max-height: var(--tp-control-height-lg);
   --tp-input-autocomplete-singleselect-content-size: var(--tp-font-size-default);
   --tp-input-autocomplete-singleselect-focus-color: var(--tp-color-blue-600);
   --mat-form-field-outlined-focus-outline-color: var(
@@ -126,14 +126,15 @@
     transform: translate(-50%, -50%);
   }
 
-  // Blink renders the Material Symbols glyph one pixel high within its centered line box.
-  // Offset only the painted icon so the suffix button and its hit area remain unchanged.
-  @media screen and (-webkit-min-device-pixel-ratio: 0) {
-    .tp-input-autocomplete-singleselect__clear .tp-icon {
-      transform: translateY(1px);
-    }
+  .tp-input-autocomplete-singleselect__clear .tp-icon {
+    display: grid;
+    place-items: center;
+    width: var(--tp-icon-size);
+    height: var(--tp-icon-size);
+    font-size: var(--tp-icon-size);
+    line-height: var(--tp-icon-size);
+    text-align: center;
   }
-
   &.mat-form-field-disabled,
   &.mat-form-field-disabled * {
     cursor: not-allowed;
@@ -154,18 +155,48 @@
 ::ng-deep .tp-input-autocomplete-singleselect__panel {
   overscroll-behavior-y: contain;
   --mat-option-label-text-size: var(--tp-font-size-default);
+  // Match the table page option's active gray while keeping selection gray when focus moves.
+  --mat-option-selected-state-layer-color: var(
+    --mat-option-focus-state-layer-color,
+    color-mix(
+      in srgb,
+      var(--mat-sys-on-surface) calc(var(--mat-sys-focus-state-layer-opacity) * 100%),
+      transparent
+    )
+  );
+  --mat-option-selected-state-label-text-color: var(--mat-sys-on-surface);
 
   .mat-mdc-option {
     min-height: 40px;
     padding-inline: var(--tp-space-3);
   }
 
-  .mat-mdc-option.tp-input-autocomplete-singleselect__option--selected {
-    background-color: var(--mat-option-selected-state-layer-color) !important;
+  .mat-mdc-option.tp-input-autocomplete-singleselect__option--selected:not(
+      .mdc-list-item--disabled,
+      .mat-mdc-option-active,
+      :focus,
+      :hover
+    ) {
+    background-color: var(
+      --mat-option-selected-state-layer-color,
+      var(--mat-sys-secondary-container)
+    );
 
     .mdc-list-item__primary-text {
-      color: var(--mat-option-selected-state-label-text-color) !important;
+      color: var(
+        --mat-option-selected-state-label-text-color,
+        var(--mat-sys-on-secondary-container)
+      );
     }
+  }
+
+  .mdc-list-item__primary-text {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tp-space-2);
+    min-width: 0;
   }
 
   .tp-input-autocomplete-singleselect__feedback-content {
