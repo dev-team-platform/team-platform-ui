@@ -9,7 +9,7 @@ import {
 } from '../utils/form-validation';
 import { TpComponentColor } from '../utils/component-color';
 
-export type TpInputVariant = 'text' | 'number';
+export type TpInputVariant = 'text' | 'number' | 'password';
 export type TpInputValue = string | number | null;
 export type TpInputContentSize = 'sm' | 'md' | 'lg';
 export type TpInputColor = TpComponentColor;
@@ -45,13 +45,15 @@ export class TpInput implements FormValueControl<TpInputValue> {
   min = input<number | undefined>(undefined);
   max = input<number | undefined>(undefined);
   step = input<number | undefined>(undefined);
+  minLength = input<number | undefined>(undefined);
+  maxLength = input<number | undefined>(undefined);
   hint = input<string | null>(null);
   error = input<string | null>(null);
   requiredMessage = input('This field is required');
   width = input('100%');
   maxWidth = input('none');
-  height = input('var(--tp-control-height-sm)');
-  maxHeight = input('var(--tp-control-height-md)');
+  height = input('var(--tp-control-height-md)');
+  maxHeight = input('var(--tp-control-height-lg)');
   contentSize = input<TpInputContentSize>('sm');
 
   private lastValidNumber: number | null = null;
@@ -68,7 +70,7 @@ export class TpInput implements FormValueControl<TpInputValue> {
     }
   });
 
-  protected readonly inputType = computed(() => (this.variant() === 'number' ? 'number' : 'text'));
+  protected readonly inputType = computed(() => this.variant());
 
   protected readonly inputValue = computed(() => this.value() ?? '');
 

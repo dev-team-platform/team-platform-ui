@@ -16,6 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import type { TpProgressBarColor } from '../progress-bar/progress-bar';
 import { TpProgressBar } from '../progress-bar/progress-bar';
 import { nonNegativeIntegerAttribute } from '../utils/number-input';
+import { ToastTimer } from './toast-timer';
 
 export type TpToastNotificationType = 'success' | 'info' | 'warning' | 'error';
 export type TpToastNotificationPosition =
@@ -38,7 +39,6 @@ const TOAST_PROGRESS_COLOR_MAP: Record<TpToastNotificationType, TpProgressBarCol
 };
 
 const TOAST_EXIT_DURATION_MS = 180;
-const TOAST_TIMER_UPDATE_INTERVAL_MS = 50;
 
 function cssSizeAttribute(value: unknown, fallback: string): string {
   if (typeof value === 'number') {
@@ -135,7 +135,8 @@ export class TpToastNotification {
   });
 
   private readonly destroyRef = inject(DestroyRef);
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private readonly toastTimer = inject(ToastTimer);
+  private stopTimer: (() => void) | undefined;
   private dismissTimeout: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -166,17 +167,17 @@ export class TpToastNotification {
     if (duration === 0) return;
 
     const startedAt = Date.now();
-    this.timer = setInterval(() => {
-      const remaining = Math.max(0, duration - (Date.now() - startedAt));
+    this.stopTimer = this.toastTimer.subscribe((now) => {
+      const remaining = Math.max(0, duration - (now - startedAt));
       this.progressValue.set((remaining / duration) * 100);
 
       if (remaining === 0) this.dismiss();
-    }, TOAST_TIMER_UPDATE_INTERVAL_MS);
+    });
   }
 
   private clearTimer(): void {
-    if (this.timer !== undefined) clearInterval(this.timer);
-    this.timer = undefined;
+    this.stopTimer?.();
+    this.stopTimer = undefined;
   }
 
   private clearTimers(): void {

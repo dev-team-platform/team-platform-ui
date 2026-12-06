@@ -4,7 +4,7 @@
 }
 
 .tp-input-autocomplete-multiselect {
-  --tp-input-autocomplete-multiselect-min-height: var(--tp-control-height-sm);
+  --tp-input-autocomplete-multiselect-min-height: var(--tp-control-height-md);
   --tp-input-autocomplete-multiselect-max-height: none;
   --tp-input-autocomplete-multiselect-content-size: var(--tp-font-size-default);
   --tp-input-autocomplete-multiselect-focus-color: var(--tp-color-blue-600);
@@ -32,7 +32,8 @@
   display: flex;
   position: relative;
   align-items: center;
-  flex-flow: row wrap;
+  flex-flow: row nowrap;
+  overflow-x: auto;
   width: 100%;
   min-width: 0;
   min-height: 24px;
@@ -45,25 +46,14 @@
   cursor: not-allowed;
 }
 
-.tp-input-autocomplete-multiselect__value.tp-input-autocomplete-multiselect__value--inline {
-  flex-flow: row nowrap;
-  overflow-x: auto;
-}
-
-.tp-input-autocomplete-multiselect__value.tp-input-autocomplete-multiselect__value--inline
-  > .tp-input-autocomplete-multiselect__trigger {
-  flex: 1 1 48px;
-  min-width: 48px;
-}
-
-.tp-input-autocomplete-multiselect__value--newline > .tp-input-autocomplete-multiselect__trigger {
+.tp-input-autocomplete-multiselect__trigger {
   flex: 1 0 100%;
   min-width: 0;
 }
 
 .tp-input-autocomplete-multiselect__trigger {
-  flex: 1 1 96px;
-  min-width: 64px;
+  flex: 1 1 48px;
+  min-width: 48px;
   height: 24px;
   box-sizing: border-box;
   padding: 0;
@@ -134,12 +124,7 @@
     padding: var(--tp-space-1) var(--tp-space-1);
   }
 
-  &.tp-input-autocomplete-multiselect--has-values.tp-input-autocomplete-multiselect--newline
-    .mat-mdc-form-field-infix {
-    padding-top: 6px;
-  }
-
-  &.tp-input-autocomplete-multiselect--has-values.tp-input-autocomplete-multiselect--inline:not(
+  &.tp-input-autocomplete-multiselect--has-values:not(
       .tp-input-autocomplete-multiselect--disabled,
       .tp-input-autocomplete-multiselect--invalid
     ) {

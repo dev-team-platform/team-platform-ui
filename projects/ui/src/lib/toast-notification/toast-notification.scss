@@ -74,20 +74,48 @@
   --mat-icon-button-icon-color: var(--tp-color-white, #fff);
   --mat-icon-button-state-layer-color: var(--tp-color-white, #fff);
   --mat-icon-button-ripple-color: rgb(255 255 255 / 24%);
-  --mat-icon-button-state-layer-size: 36px;
+  --mdc-icon-button-state-layer-size: 28px;
+  --mat-icon-button-state-layer-size: 28px;
   --mat-icon-button-icon-size: 20px;
   --mat-icon-button-touch-target-size: 36px;
   --mat-icon-button-touch-target-display: none;
 
+  display: inline-flex;
   flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
+  padding: 0;
   margin-left: auto;
   color: var(--tp-color-white, #fff);
 }
 
 .tp-toast__close .tp-icon {
   --tp-icon-size: 20px;
+
+  display: grid;
+  place-items: center;
+  width: var(--tp-icon-size);
+  height: var(--tp-icon-size);
+  font-size: var(--tp-icon-size);
+  line-height: var(--tp-icon-size);
+}
+
+:host ::ng-deep .tp-toast__close .mat-mdc-button-ripple,
+:host ::ng-deep .tp-toast__close .mat-mdc-button-persistent-ripple::before {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+:host ::ng-deep .tp-toast__close .mat-mdc-button-ripple {
+  overflow: hidden;
 }
 
 .tp-toast__progress {

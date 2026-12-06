@@ -3,8 +3,6 @@
   [class.tp-input-autocomplete-multiselect--invalid]="showError()"
   [class.tp-input-autocomplete-multiselect--disabled]="disabled()"
   [class.tp-input-autocomplete-multiselect--has-values]="selectedValues().length > 0"
-  [class.tp-input-autocomplete-multiselect--inline]="typingMode() === 'inline'"
-  [class.tp-input-autocomplete-multiselect--newline]="typingMode() === 'newline'"
   appearance="outline"
   [floatLabel]="floatLabel()"
   [hideRequiredMarker]="true"
@@ -25,17 +23,13 @@
     </mat-label>
   }
 
-  <div
-    class="tp-input-autocomplete-multiselect__value"
-    [class.tp-input-autocomplete-multiselect__value--inline]="typingMode() === 'inline'"
-    [class.tp-input-autocomplete-multiselect__value--newline]="typingMode() === 'newline'"
-    (click)="openOptions()"
-  >
+  <div class="tp-input-autocomplete-multiselect__value" (click)="openOptions()">
     @for (selectedValue of visibleSelectedValues(); track selectedValue) {
+      @let text = optionText(selectedValue);
       <tp-select-chip
-        [label]="chipText(selectedValue)"
-        [tooltipTitle]="optionText(selectedValue)"
-        [removeLabel]="'Remove ' + optionText(selectedValue)"
+        [label]="chipText(text)"
+        [tooltipTitle]="text"
+        [removeLabel]="'Remove ' + text"
         [removable]="!disabled() && !readonly()"
         [color]="color()"
         (remove)="removeOption(selectedValue)"

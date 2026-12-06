@@ -12,7 +12,8 @@
   max-width: 100%;
   gap: 2px;
   padding: 0 2px 0 6px;
-  border-radius: var(--tp-radius-full);
+  border: 1px solid var(--tp-select-chip-text-color);
+  border-radius: var(--tp-radius-sm);
   color: var(--tp-select-chip-text-color);
   background: var(--tp-select-chip-background-color);
   font-size: 10px;
@@ -23,8 +24,9 @@
   flex: 0 0 auto;
   max-width: none;
   padding-inline: 6px;
-  color: var(--tp-color-text-secondary);
-  background: var(--tp-color-gray-100);
+  color: var(--tp-color-gray-500);
+  border-color: var(--tp-color-gray-500);
+  background: var(--tp-color-gray-50);
 }
 
 :host(.tp-select-chip--remaining) .tp-select-chip__content,
@@ -41,6 +43,7 @@
 .tp-select-chip__content {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
   min-width: 0;
   gap: 2px;
 }

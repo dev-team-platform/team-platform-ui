@@ -1,3 +1,4 @@
+import { closePanelOnScroll } from '../utils/close-panel-on-scroll';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
@@ -9,7 +10,6 @@ import {
   model,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormValueControl } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -73,30 +73,26 @@ export class TpInputSingleselect implements FormValueControl<TpSelectOption | nu
   requiredMessage = input('This field is required');
   width = input('100%');
   maxWidth = input('none');
-  height = input('var(--tp-control-height-sm)');
-  maxHeight = input('var(--tp-control-height-md)');
+  height = input('var(--tp-control-height-md)');
+  maxHeight = input('var(--tp-control-height-lg)');
   contentSize = input<TpInputSingleselectContentSize>('sm');
 
   private readonly select = viewChild(MatSelect);
   private readonly scrollDispatcher = inject(ScrollDispatcher);
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor() {
-    this.scrollDispatcher
-      .scrolled()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.select()?.close());
+  private readonly trackPanelScroll = closePanelOnScroll(
+    this.scrollDispatcher,
+    this.destroyRef,
+    () => this.select()?.close(),
+  );
+
+  protected setOptionsOpen(open: boolean): void {
+    this.trackPanelScroll(open);
   }
 
   protected readonly contentFontSize = computed(() => CONTENT_SIZE_MAP[this.contentSize()]);
   protected readonly focusColor = computed(() => `var(--tp-color-${this.color()}-600)`);
-  protected readonly selectedOptionBackgroundColor = computed(
-    () => `var(--tp-color-${this.color()}-100)`,
-  );
-  protected readonly selectedOptionTextColor = computed(
-    () => `var(--tp-color-${this.color()}-900)`,
-  );
-
   protected readonly isEmpty = computed(() => {
     const value = this.value();
     return value === null || this.optionText(value).trim() === '';

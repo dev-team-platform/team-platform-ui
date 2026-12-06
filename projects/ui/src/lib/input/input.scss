@@ -4,8 +4,8 @@
 }
 
 .tp-input {
-  --tp-input-height: var(--tp-control-height-sm);
-  --tp-input-max-height: var(--tp-control-height-md);
+  --tp-input-height: var(--tp-control-height-md);
+  --tp-input-max-height: var(--tp-control-height-lg);
   --tp-input-content-size: var(--tp-font-size-default);
   --tp-input-focus-color: var(--tp-color-blue-600);
   --mat-form-field-outlined-focus-outline-color: var(--tp-input-focus-color);
@@ -37,6 +37,10 @@
 
 .tp-input__control:disabled {
   cursor: not-allowed;
+}
+
+.tp-input__control::-ms-reveal {
+  display: none;
 }
 
 :host ::ng-deep .tp-input {

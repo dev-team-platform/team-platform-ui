@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TpComponentColor } from '../utils/component-color';
+import { TP_COMPONENT_COLOR_MAP, TpComponentColor } from '../utils/component-color';
 
 export type TpSelectChipVariant = 'selected' | 'remaining';
 
@@ -26,8 +26,8 @@ export class TpSelectChip {
   color = input<TpComponentColor>('blue');
   remove = output<void>();
 
-  protected readonly textColor = computed(() => `var(--tp-color-${this.color()}-900)`);
-  protected readonly backgroundColor = computed(() => `var(--tp-color-${this.color()}-100)`);
+  protected readonly textColor = computed(() => TP_COMPONENT_COLOR_MAP[this.color()].color);
+  protected readonly backgroundColor = computed(() => TP_COMPONENT_COLOR_MAP[this.color()].container);
 
   protected removeChip(event: MouseEvent): void {
     event.stopPropagation();

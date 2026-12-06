@@ -7,4 +7,6 @@ export interface TpToastNotificationItem {
   content: string | TemplateRef<unknown>;
   context?: Record<string, unknown>;
   duration?: number;
+  width?: string | number;
+  height?: string | number;
 }

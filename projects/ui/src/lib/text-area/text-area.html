@@ -23,7 +23,6 @@
     [rows]="rows()"
     [value]="value()"
     [placeholder]="placeholder()"
-    [style.--tp-text-area-height]="textAreaHeight()"
     [required]="required()"
     [disabled]="disabled()"
     [readonly]="readonly()"
@@ -39,7 +38,7 @@
     <mat-hint>{{ hint() }}</mat-hint>
   }
   @if (hasCharacterLimit()) {
-    <mat-hint align="end">{{ characterCount() }}/{{ maxLength() }}</mat-hint>
+    <mat-hint class="tp-text-area__counter" align="end">{{ characterCount() }}/{{ maxLength() }}</mat-hint>
   }
 </mat-form-field>
 
