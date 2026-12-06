@@ -9,6 +9,8 @@ import type { TpToastNotificationItem } from './toast-notification-item';
 
 type TpToastNotificationPushMode = 'below' | 'above';
 
+const EMPTY_CONTENT_CONTEXT: Record<string, unknown> = Object.freeze({});
+
 function cssSizeAttribute(value: unknown, fallback: string): string {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? `${value}px` : fallback;
@@ -28,7 +30,7 @@ function cssSizeAttribute(value: unknown, fallback: string): string {
     '[style.bottom]': 'positionStyles().bottom',
     '[style.left]': 'positionStyles().left',
     '[style.transform]': 'positionStyles().transform',
-    '[style.width]': 'toastWidth()',
+    '[style.width]': 'stackWidth()',
     '[style.max-width]': 'toastMaxWidth()',
     '[style.max-height]': 'toastMaxHeight()',
   },
@@ -59,9 +61,20 @@ export class TpToastNotificationContainer {
     transform: (value: unknown) => cssSizeAttribute(value, 'calc(100vh - 32px)'),
   });
 
-  protected readonly visibleToasts = computed(() =>
-    this.toasts().slice(0, this.stackMaxLength()),
+  protected readonly visibleToasts = computed(() => this.toasts().slice(0, this.stackMaxLength()));
+
+  protected readonly stackWidth = computed(() =>
+    this.visibleToasts().some((toast) => toast.width != null)
+      ? 'calc(100vw - 32px)'
+      : this.toastWidth(),
   );
+
+  protected readonly stackAlignment = computed(() => {
+    const position = this.toastPosition();
+    if (position.endsWith('-left')) return 'flex-start';
+    if (position.endsWith('-center')) return 'center';
+    return 'flex-end';
+  });
 
   protected readonly positionStyles = computed(() => {
     const edge = '16px';
@@ -88,6 +101,7 @@ export class TpToastNotificationContainer {
   }
 
   protected contentContext(toast: TpToastNotificationItem): Record<string, unknown> {
+    if (typeof toast.content === 'string') return EMPTY_CONTENT_CONTEXT;
     return {
       $implicit: toast,
       toast,

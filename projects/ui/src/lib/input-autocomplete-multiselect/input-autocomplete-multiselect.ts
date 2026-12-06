@@ -1,3 +1,4 @@
+import { closePanelOnScroll } from '../utils/close-panel-on-scroll';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
@@ -12,7 +13,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormValueControl } from '@angular/forms/signals';
 import {
   MatAutocompleteModule,
@@ -42,7 +42,6 @@ import { truncateText } from '../utils/text-wrapping';
 export type TpAutocompleteMultiselectOption = TpSelectOption;
 export type TpInputAutocompleteMultiselectContentSize = 'sm' | 'md' | 'lg';
 export type TpInputAutocompleteMultiselectColor = TpComponentColor;
-export type TpInputAutocompleteMultiselectTypingMode = 'inline' | 'newline';
 
 const CONTENT_SIZE_MAP: Record<TpInputAutocompleteMultiselectContentSize, string> = {
   sm: 'var(--tp-font-size-default)',
@@ -93,13 +92,12 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   requiredMessage = input('This field is required');
   width = input('100%');
   maxWidth = input('none');
-  minHeight = input('var(--tp-control-height-sm)');
+  minHeight = input('var(--tp-control-height-md)');
   maxHeight = input('none');
   contentSize = input<TpInputAutocompleteMultiselectContentSize>('sm');
   color = input<TpInputAutocompleteMultiselectColor>('blue');
   maxChipContentLength = input<number | undefined>(undefined);
   maxChips = input<number | undefined>(undefined);
-  typingMode = input<TpInputAutocompleteMultiselectTypingMode>('inline');
 
   protected readonly selectAllOptionValue = '__tp-input-autocomplete-multiselect-select-all__';
   private readonly destroyRef = inject(DestroyRef);
@@ -111,15 +109,18 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   private panelPositionUpdateQueued = false;
   private panelPositionTimeout: ReturnType<typeof setTimeout> | undefined;
 
+  private readonly trackPanelScroll = closePanelOnScroll(
+    this.scrollDispatcher,
+    this.destroyRef,
+    () => this.optionsTrigger()?.closePanel(),
+  );
+
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelPendingCallbacks());
-    this.scrollDispatcher
-      .scrolled()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.optionsTrigger()?.closePanel());
   }
 
-  protected readonly selectedValues = computed(() => [...new Set(this.value())]);
+  private readonly selectedValueSet = computed(() => new Set(this.value()));
+  protected readonly selectedValues = computed(() => [...this.selectedValueSet()]);
   protected readonly visibleSelectedValues = computed(() => {
     const maxChips = this.maxChips();
     return maxChips === undefined
@@ -227,6 +228,7 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   }
 
   protected setOptionsOpen(open: boolean): void {
+    this.trackPanelScroll(open);
     this.optionsOpen.set(open);
     // Autocomplete resets a label it floated while opening an empty input.
     // Keep the title above the chips after that panel closes.
@@ -241,11 +243,11 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   }
 
   protected isSelected(option: TpAutocompleteMultiselectOption): boolean {
-    return this.selectedValues().includes(option);
+    return this.selectedValueSet().has(option);
   }
 
-  protected chipText(value: TpSelectOption): string {
-    return truncateText(this.optionText(value), this.maxChipContentLength());
+  protected chipText(text: string): string {
+    return truncateText(text, this.maxChipContentLength());
   }
 
   protected remainingChipLabel(): string {
@@ -253,8 +255,9 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   }
 
   private toggleOption(option: TpAutocompleteMultiselectOption): void {
+    const selected = this.selectedValueSet().has(option);
     this.value.update((values) =>
-      values.includes(option) ? values.filter((value) => value !== option) : [...values, option],
+      selected ? values.filter((value) => value !== option) : [...values, option],
     );
     this.touched.set(true);
   }
@@ -262,10 +265,11 @@ export class TpInputAutocompleteMultiselect implements FormValueControl<TpSelect
   private toggleAllOptions(): void {
     const options = this.uniqueOptions();
     const optionSet = new Set(options);
+    const selected = this.selectedValueSet();
     this.value.update((values) =>
       this.allOptionsSelected()
         ? values.filter((value) => !optionSet.has(value))
-        : [...values, ...options.filter((option) => !values.includes(option))],
+        : [...values, ...options.filter((option) => !selected.has(option))],
     );
     this.touched.set(true);
   }

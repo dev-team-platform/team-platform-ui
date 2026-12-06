@@ -2,6 +2,22 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.0.
 
+## Using Open Sans
+
+The UI theme accepts any font family. To use Open Sans, load the font in your application (for example, by self-hosting it or linking to a font provider), then configure the theme in your global SCSS:
+
+```scss
+@use '@team-platform/ui/styles' as tp;
+
+:root {
+  @include tp.tokens;
+  @include tp.theme($typography: 'Open Sans');
+  @include tp.base;
+}
+```
+
+Load the regular (400), medium (500), and bold (700) weights used by the theme. The library does not download fonts; Roboto Flex remains the default when `$typography` is omitted.
+
 ## Development server
 
 To start a local development server, run:

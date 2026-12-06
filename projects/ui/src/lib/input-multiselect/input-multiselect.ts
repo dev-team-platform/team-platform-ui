@@ -1,3 +1,4 @@
+import { closePanelOnScroll } from '../utils/close-panel-on-scroll';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,6 @@ import {
 } from '@angular/core';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { FormValueControl } from '@angular/forms/signals';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
@@ -89,7 +89,7 @@ export class TpInputMultiselect implements FormValueControl<TpSelectOption[]> {
   requiredMessage = input('This field is required');
   width = input('100%');
   maxWidth = input('none');
-  minHeight = input('var(--tp-control-height-sm)');
+  minHeight = input('var(--tp-control-height-md)');
   maxHeight = input('none');
   contentSize = input<TpInputMultiselectContentSize>('sm');
   color = input<TpInputMultiselectColor>('blue');
@@ -105,15 +105,18 @@ export class TpInputMultiselect implements FormValueControl<TpSelectOption[]> {
   private panelPositionUpdateQueued = false;
   private panelPositionTimeout: ReturnType<typeof setTimeout> | undefined;
 
+  private readonly trackPanelScroll = closePanelOnScroll(
+    this.scrollDispatcher,
+    this.destroyRef,
+    () => this.optionsTrigger()?.closePanel(),
+  );
+
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelPendingCallbacks());
-    this.scrollDispatcher
-      .scrolled()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.optionsTrigger()?.closePanel());
   }
 
-  protected readonly selectedValues = computed(() => [...new Set(this.value())]);
+  private readonly selectedValueSet = computed(() => new Set(this.value()));
+  protected readonly selectedValues = computed(() => [...this.selectedValueSet()]);
 
   protected readonly visibleSelectedValues = computed(() => {
     const maxChips = this.maxChips();
@@ -237,6 +240,7 @@ export class TpInputMultiselect implements FormValueControl<TpSelectOption[]> {
   }
 
   protected setOptionsOpen(open: boolean): void {
+    this.trackPanelScroll(open);
     this.optionsOpen.set(open);
   }
 
@@ -245,11 +249,11 @@ export class TpInputMultiselect implements FormValueControl<TpSelectOption[]> {
   }
 
   protected isSelected(option: TpMultiselectOption): boolean {
-    return this.selectedValues().includes(option);
+    return this.selectedValueSet().has(option);
   }
 
-  protected chipText(value: TpSelectOption): string {
-    return truncateText(this.optionText(value), this.maxChipContentLength());
+  protected chipText(text: string): string {
+    return truncateText(text, this.maxChipContentLength());
   }
 
   protected remainingChipLabel(): string {
@@ -257,8 +261,9 @@ export class TpInputMultiselect implements FormValueControl<TpSelectOption[]> {
   }
 
   private toggleOption(option: TpMultiselectOption): void {
+    const selected = this.selectedValueSet().has(option);
     this.value.update((values) =>
-      values.includes(option) ? values.filter((value) => value !== option) : [...values, option],
+      selected ? values.filter((value) => value !== option) : [...values, option],
     );
     this.touched.set(true);
   }

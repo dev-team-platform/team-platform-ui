@@ -3,15 +3,28 @@
 }
 
 .tp-skeleton {
+  position: relative;
   display: block;
   overflow: hidden;
+  background: var(--tp-color-gray-200);
+}
+
+.tp-skeleton::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -200%;
+  width: 600%;
   background: linear-gradient(
     90deg,
     var(--tp-color-gray-200) 25%,
     var(--tp-color-gray-100) 50%,
     var(--tp-color-gray-200) 75%
   );
-  background-size: 200% 100%;
+  // Repeat the original two-width gradient while translating four widths per cycle.
+  // The extra coverage keeps both edges filled throughout the movement.
+  background-size: calc(100% / 3) 100%;
   animation: tp-skeleton-loading 1.4s ease-in-out infinite;
 }
 
@@ -29,16 +42,16 @@
 
 @keyframes tp-skeleton-loading {
   from {
-    background-position: 200% 0;
+    transform: translateX(calc(-100% / 3));
   }
 
   to {
-    background-position: -200% 0;
+    transform: translateX(calc(100% / 3));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-skeleton {
+  .tp-skeleton::before {
     animation: none;
   }
 }

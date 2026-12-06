@@ -25,10 +25,11 @@
 
   <div class="tp-input-multiselect__value" (click)="openOptions()">
     @for (selectedValue of visibleSelectedValues(); track selectedValue) {
+      @let text = optionText(selectedValue);
       <tp-select-chip
-        [label]="chipText(selectedValue)"
-        [tooltipTitle]="optionText(selectedValue)"
-        [removeLabel]="'Remove ' + optionText(selectedValue)"
+        [label]="chipText(text)"
+        [tooltipTitle]="text"
+        [removeLabel]="'Remove ' + text"
         [removable]="!disabled() && !readonly()"
         [color]="color()"
         (remove)="removeOption(selectedValue)"

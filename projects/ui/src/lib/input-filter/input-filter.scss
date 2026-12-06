@@ -16,15 +16,17 @@
 
 .tp-input-filter__icon {
   position: absolute;
-  top: 50% !important;
-  transform: translateY(calc(-50% + 1px)) !important;
+  top: calc(min(var(--tp-input-filter-height), var(--tp-input-filter-max-height)) / 2);
+  transform: translateY(-50%);
   right: 8px;
   display: grid;
-  width: 20px;
-  height: 20px;
+  --tp-icon-size: 24px;
+  width: var(--tp-icon-size);
+  height: var(--tp-icon-size);
   place-items: center;
   color: var(--tp-color-text-secondary);
-  font-size: 18px;
+  font-size: var(--tp-icon-size);
+  line-height: 1;
   pointer-events: none;
 }
 

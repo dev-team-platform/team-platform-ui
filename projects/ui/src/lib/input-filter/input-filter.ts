@@ -46,8 +46,8 @@ export class TpInputFilter {
   width = input('100%');
   maxWidth = input('none');
   menuWidth = input<string | null>(null);
-  height = input('var(--tp-control-height-sm)');
-  maxHeight = input('var(--tp-control-height-md)');
+  height = input('var(--tp-control-height-md)');
+  maxHeight = input('var(--tp-control-height-lg)');
   contentSize = input<TpInputContentSize>('sm');
 
   onOpen = output<void>();
@@ -59,15 +59,21 @@ export class TpInputFilter {
     () => this.menuWidth() ?? `${this.measuredPopoverWidth()}px`,
   );
   private previousOpen = false;
+  private measuredForCurrentOpen = false;
 
   constructor() {
     effect(() => {
       const isOpen = this.open();
+      const element = this.origin()?.elementRef.nativeElement;
+      const menuWidth = this.menuWidth();
+      if (!isOpen) this.measuredForCurrentOpen = false;
+      if (isOpen && menuWidth === null && !this.measuredForCurrentOpen && element) {
+        this.measuredPopoverWidth.set(element.getBoundingClientRect().width);
+        this.measuredForCurrentOpen = true;
+      }
       if (isOpen === this.previousOpen) return;
       this.previousOpen = isOpen;
       if (isOpen) {
-        const element = this.origin()?.elementRef.nativeElement;
-        if (element) this.measuredPopoverWidth.set(element.getBoundingClientRect().width);
         this.onOpen.emit();
       } else {
         this.onClose.emit();
@@ -77,8 +83,11 @@ export class TpInputFilter {
 
   protected openFilter(): void {
     if (this.disabled()) return;
-    const element = this.origin()?.elementRef.nativeElement;
-    if (element) this.measuredPopoverWidth.set(element.getBoundingClientRect().width);
+    // A click on an already-open field still refreshes its width after a resize.
+    if (this.open() && this.menuWidth() === null) {
+      const element = this.origin()?.elementRef.nativeElement;
+      if (element) this.measuredPopoverWidth.set(element.getBoundingClientRect().width);
+    }
     this.open.set(true);
   }
 }

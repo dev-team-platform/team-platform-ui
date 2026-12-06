@@ -16,6 +16,11 @@ describe('InputSingleselect', () => {
     await fixture.whenStable();
   });
 
+  it('should default to a 40px height and a 48px maximum', () => {
+    expect(component.height()).toBe('var(--tp-control-height-md)');
+    expect(component.maxHeight()).toBe('var(--tp-control-height-lg)');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -30,6 +35,24 @@ describe('InputSingleselect', () => {
     expect(formField.style.getPropertyValue('--tp-input-singleselect-focus-color')).toBe(
       'var(--tp-color-red-600)',
     );
+  });
+
+  it('shows a single selected indicator and keeps selection when the field color changes', async () => {
+    fixture.componentRef.setInput('options', ['Platform API', 'Platform UI']);
+    fixture.componentRef.setInput('color', 'red');
+    component.value.set('Platform API');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    (fixture.nativeElement.querySelector('mat-select') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const selected = document.querySelector('.tp-input-singleselect__panel .tp-input-singleselect__option--selected') as HTMLElement;
+    expect(selected?.textContent?.trim()).toBe('Platform API');
+    expect(selected.querySelectorAll('mat-pseudo-checkbox')).toHaveLength(1);
+    expect(selected.style.getPropertyValue('--mat-option-selected-state-layer-color')).toBe('');
+    expect(component.value()).toBe('Platform API');
   });
 
   it('should allow overriding loading and no-results messages', () => {

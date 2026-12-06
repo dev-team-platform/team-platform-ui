@@ -17,6 +17,11 @@ describe('Input', () => {
     await fixture.whenStable();
   });
 
+  it('should default to a 40px height and a 48px maximum', () => {
+    expect(component.height()).toBe('var(--tp-control-height-md)');
+    expect(component.maxHeight()).toBe('var(--tp-control-height-lg)');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -119,6 +124,43 @@ describe('Input', () => {
     input.dispatchEvent(new Event('input'));
 
     expect(component.value()).toBe('Team Platform');
+  });
+
+  it('should mask password values and preserve text input and length attributes', async () => {
+    fixture.componentRef.setInput('variant', 'password');
+    fixture.componentRef.setInput('autocomplete', 'new-password');
+    fixture.componentRef.setInput('minLength', 12);
+    fixture.componentRef.setInput('maxLength', 256);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = 'sample-password';
+    input.dispatchEvent(new Event('input'));
+
+    expect(input.type).toBe('password');
+    expect(input.autocomplete).toBe('new-password');
+    expect(input.minLength).toBe(12);
+    expect(input.maxLength).toBe(256);
+    expect(component.value()).toBe('sample-password');
+  });
+
+  it('should preserve the value when the password variant changes', async () => {
+    fixture.componentRef.setInput('variant', 'password');
+    component.value.set('sample-password');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('.tp-input__control') as HTMLInputElement;
+    expect(input.type).toBe('password');
+    expect(fixture.nativeElement.querySelector('tp-checkbox')).toBeNull();
+
+    fixture.componentRef.setInput('variant', 'text');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('sample-password');
+    expect(component.value()).toBe('sample-password');
   });
 
   it('should update a numeric signal value for the number variant', async () => {

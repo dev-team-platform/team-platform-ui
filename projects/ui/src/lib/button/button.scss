@@ -50,6 +50,10 @@
   gap: var(--tp-space-1);
 }
 
+:host ::ng-deep .tp-button__content > .tp-icon {
+  transform: translateY(1px);
+}
+
 .tp-button--filled {
   color: var(--tp-button-contrast-color);
   background-color: var(--tp-button-color);

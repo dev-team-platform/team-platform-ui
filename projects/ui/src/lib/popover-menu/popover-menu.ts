@@ -121,6 +121,25 @@ export class TpPopoverMenu {
     queueMicrotask(() => document.getElementById(this.panelId)?.focus());
   }
 
+  protected handleOutsideClick(event: MouseEvent): void {
+    const panel = document.getElementById(this.panelId);
+    const target = event.target;
+
+    // Controls such as date pickers render their content in a separate overlay.
+    // Follow their ARIA references so that content remains part of this popover.
+    if (panel && target instanceof Node) {
+      const controls = panel.querySelectorAll('[aria-owns], [aria-controls]');
+      for (const control of controls) {
+        const ids = `${control.getAttribute('aria-owns') ?? ''} ${control.getAttribute('aria-controls') ?? ''}`
+          .trim()
+          .split(/\s+/);
+        if (ids.some((id) => id && document.getElementById(id)?.contains(target))) return;
+      }
+    }
+
+    this.closePopover(false);
+  }
+
   protected handlePopoverKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape') return;
 

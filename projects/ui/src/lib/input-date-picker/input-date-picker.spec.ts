@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { vi } from 'vitest';
 import { MatDatepicker, MatDatepickerInput } from '@angular/material/datepicker';
 
 import { TpInputDatePicker } from './input-date-picker';
@@ -17,6 +18,11 @@ describe('InputDatePicker', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  it('should default to a 40px height and a 48px maximum', () => {
+    expect(component.height()).toBe('var(--tp-control-height-md)');
+    expect(component.maxHeight()).toBe('var(--tp-control-height-lg)');
   });
 
   it('should create', () => {
@@ -55,11 +61,24 @@ describe('InputDatePicker', () => {
   });
 
   it('should default its allowed range to 1 January 1900 through 1 January 2100', () => {
-    const datePickerInput = fixture.debugElement.query(By.directive(MatDatepickerInput))
-      .componentInstance as MatDatepickerInput<Date>;
+    const datePickerInput = fixture.debugElement
+      .query(By.directive(MatDatepickerInput))
+      .injector.get(MatDatepickerInput) as MatDatepickerInput<Date>;
 
     expect(datePickerInput.min).toEqual(new Date(1900, 0, 1));
     expect(datePickerInput.max).toEqual(new Date(2100, 0, 1));
+  });
+
+  it('does not rewrite the date for unrelated visual input changes', async () => {
+    const input = fixture.debugElement
+      .query(By.directive(MatDatepickerInput))
+      .injector.get(MatDatepickerInput);
+    const write = vi.spyOn(input, 'value', 'set');
+    fixture.componentRef.setInput('color', 'teal');
+    fixture.componentRef.setInput('width', '300px');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(write).not.toHaveBeenCalled();
   });
 
   it('should update its signal value when Material selects a date', async () => {
